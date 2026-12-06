@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ActiveTab,
+  CollegeHoursConfig,
   DailyAvailability,
   DailyLog,
   MaximizerState,
@@ -14,7 +15,7 @@ import {
   UserPreferences,
 } from '../types';
 import { computeDailyAvailability, generateDaySchedule } from '../engine/scheduler';
-import { createDemoState, createFreshState } from '../engine/seedData';
+import { createDemoState, createFreshState, DEFAULT_COLLEGE_HOURS } from '../engine/seedData';
 import {
   fromMinutes,
   generateId,
@@ -53,6 +54,7 @@ interface MaximizerContextValue {
   deleteClass: (id: string) => void;
   toggleClassFocusMode: (id: string) => void;
   importClasses: (classes: Omit<TimetableClass, 'id'>[], replaceExisting?: boolean) => void;
+  updateCollegeHours: (collegeHours: CollegeHoursConfig) => void;
 
   // Sleep & Routine actions
   updateSleep: (sleep: SleepConfig) => void;
@@ -112,6 +114,13 @@ function loadInitialState(): MaximizerState {
     if (raw) {
       const parsed = JSON.parse(raw) as MaximizerState;
       if (parsed && typeof parsed === 'object' && Array.isArray(parsed.buckets)) {
+        const hasCollegeHours = Boolean(parsed.collegeHours);
+        const collegeHours: CollegeHoursConfig = parsed.collegeHours ?? {
+          ...DEFAULT_COLLEGE_HOURS,
+          days: [...DEFAULT_COLLEGE_HOURS.days],
+        };
+        const scheduleOverrides = hasCollegeHours ? parsed.scheduleOverrides : {};
+
         // Automatic daily rollover if date advanced and autoRolloverEnabled
         if (parsed.lastActiveDate && parsed.lastActiveDate < today && parsed.preferences?.autoRolloverEnabled) {
           const rolledTasks = parsed.tasks.map((t) => {
@@ -126,11 +135,13 @@ function loadInitialState(): MaximizerState {
           });
           return {
             ...parsed,
+            collegeHours,
+            scheduleOverrides,
             tasks: rolledTasks,
             lastActiveDate: today,
           };
         }
-        return { ...parsed, lastActiveDate: today };
+        return { ...parsed, collegeHours, scheduleOverrides, lastActiveDate: today };
       }
     }
   } catch {
@@ -198,8 +209,15 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [pomodoro.running, state.preferences.pomodoroMinutes, state.preferences.shortBreakMinutes]);
 
   const todayAvailability = useMemo(
-    () => computeDailyAvailability(todayDay, state.timetable, state.routines, state.sleep),
-    [todayDay, state.timetable, state.routines, state.sleep]
+    () =>
+      computeDailyAvailability(
+        todayDay,
+        state.timetable,
+        state.routines,
+        state.sleep,
+        state.collegeHours
+      ),
+    [todayDay, state.timetable, state.routines, state.sleep, state.collegeHours]
   );
 
   // Compute or retrieve today's schedule
@@ -211,6 +229,7 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return generateDaySchedule({
       date: todayStr,
       timetable: state.timetable,
+      collegeHours: state.collegeHours,
       routines: state.routines,
       sleep: state.sleep,
       buckets: state.buckets,
@@ -220,6 +239,7 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     state.scheduleOverrides,
     todayStr,
     state.timetable,
+    state.collegeHours,
     state.routines,
     state.sleep,
     state.buckets,
@@ -335,6 +355,14 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({
       ...prev,
       timetable: replaceExisting ? withIds : [...prev.timetable, ...withIds],
+      scheduleOverrides: clearTodayOverride(prev),
+    }));
+  };
+
+  const updateCollegeHours = (collegeHours: CollegeHoursConfig) => {
+    setState((prev) => ({
+      ...prev,
+      collegeHours,
       scheduleOverrides: clearTodayOverride(prev),
     }));
   };
@@ -521,6 +549,7 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const fresh = generateDaySchedule({
       date: todayStr,
       timetable: state.timetable,
+      collegeHours: state.collegeHours,
       routines: state.routines,
       sleep: state.sleep,
       buckets: state.buckets,
@@ -535,6 +564,7 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const reoptimized = generateDaySchedule({
       date: todayStr,
       timetable: state.timetable,
+      collegeHours: state.collegeHours,
       routines: state.routines,
       sleep: state.sleep,
       buckets: state.buckets,
@@ -746,7 +776,14 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.buckets) || !Array.isArray(parsed.timetable)) {
         return { ok: false, error: 'Invalid Maximizer backup file format.' };
       }
-      setState({ ...parsed, lastActiveDate: todayStr });
+      setState({
+        ...parsed,
+        collegeHours: parsed.collegeHours ?? {
+          ...DEFAULT_COLLEGE_HOURS,
+          days: [...DEFAULT_COLLEGE_HOURS.days],
+        },
+        lastActiveDate: todayStr,
+      });
       return { ok: true };
     } catch {
       return { ok: false, error: 'Could not parse JSON. Please check the file contents.' };
@@ -770,6 +807,7 @@ export const MaximizerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     deleteClass,
     toggleClassFocusMode,
     importClasses,
+    updateCollegeHours,
     updateSleep,
     addRoutine,
     updateRoutine,
