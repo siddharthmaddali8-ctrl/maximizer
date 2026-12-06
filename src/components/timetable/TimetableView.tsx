@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
+  Clock,
   Edit3,
   Headphones,
   Plus,
@@ -36,6 +37,7 @@ export const TimetableView: React.FC = () => {
     updateClass,
     deleteClass,
     toggleClassFocusMode,
+    updateCollegeHours,
   } = useMaximizer();
 
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(() => getDayOfWeekFromDate(todayStr));
@@ -102,9 +104,24 @@ export const TimetableView: React.FC = () => {
   };
 
   const selectedDayAvailability = useMemo(
-    () => computeDailyAvailability(selectedDay, state.timetable, state.routines, state.sleep),
-    [selectedDay, state.timetable, state.routines, state.sleep]
+    () =>
+      computeDailyAvailability(
+        selectedDay,
+        state.timetable,
+        state.routines,
+        state.sleep,
+        state.collegeHours
+      ),
+    [selectedDay, state.timetable, state.routines, state.sleep, state.collegeHours]
   );
+
+  const toggleCollegeDay = (day: DayOfWeek) => {
+    const exists = state.collegeHours.days.includes(day);
+    const nextDays = exists
+      ? state.collegeHours.days.filter((d) => d !== day)
+      : [...state.collegeHours.days, day];
+    updateCollegeHours({ ...state.collegeHours, days: nextDays });
+  };
 
   return (
     <div className="space-y-6">
@@ -136,13 +153,95 @@ export const TimetableView: React.FC = () => {
         </div>
       </div>
 
+      {/* Standard College Hours (Blocked from Deep Focus) */}
+      <div className="apple-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-2xl bg-[#FF3B30]/12 text-[#FF3B30] flex items-center justify-center shrink-0 mt-0.5">
+            <Clock className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h4 className="text-sm font-bold tracking-tight">Standard College Hours</h4>
+              <button
+                type="button"
+                onClick={() =>
+                  updateCollegeHours({
+                    ...state.collegeHours,
+                    enabled: !state.collegeHours.enabled,
+                  })
+                }
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
+                  state.collegeHours.enabled
+                    ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#34C759]'
+                    : 'bg-black/10 dark:bg-white/10 text-[#8E8E93]'
+                }`}
+              >
+                {state.collegeHours.enabled ? 'Blocking Active' : 'Off'}
+              </button>
+            </div>
+            <p className="text-xs text-[#8E8E93] mt-0.5">
+              Hours inside this window won&apos;t be flagged as free Deep Focus time — only{' '}
+              <span className="text-[#FF9500] font-semibold">Quiet Study</span> classes count.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 rounded-2xl">
+            <input
+              type="time"
+              value={state.collegeHours.startTime}
+              onChange={(e) =>
+                updateCollegeHours({ ...state.collegeHours, startTime: e.target.value })
+              }
+              className="bg-transparent text-xs font-bold tabular-nums outline-none"
+            />
+            <span className="text-xs text-[#8E8E93]">–</span>
+            <input
+              type="time"
+              value={state.collegeHours.endTime}
+              onChange={(e) =>
+                updateCollegeHours({ ...state.collegeHours, endTime: e.target.value })
+              }
+              className="bg-transparent text-xs font-bold tabular-nums outline-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-1">
+            {DAYS_OF_WEEK.map((d) => {
+              const active = state.collegeHours.days.includes(d);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => toggleCollegeDay(d)}
+                  className={`px-2 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                    active && state.collegeHours.enabled
+                      ? 'bg-[#5856D6] text-white'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#8E8E93]'
+                  }`}
+                >
+                  {d.slice(0, 2)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Interactive 7-Day Weekly Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-3">
         {DAYS_OF_WEEK.map((day) => {
           const dayClasses = state.timetable
             .filter((c) => c.day === day)
             .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
-          const avail = computeDailyAvailability(day, state.timetable, state.routines, state.sleep);
+          const avail = computeDailyAvailability(
+            day,
+            state.timetable,
+            state.routines,
+            state.sleep,
+            state.collegeHours
+          );
           const isSelected = selectedDay === day;
 
           return (
