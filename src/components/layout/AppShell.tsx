@@ -46,9 +46,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 border-r border-black/5 dark:border-white/10 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-xl sticky top-0 h-screen p-5">
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#5856D6] via-[#AF52DE] to-[#FF3B30] flex items-center justify-center text-white shadow-md shadow-[#5856D6]/20">
-            <Activity className="w-5 h-5" />
-          </div>
+          <img
+            src="/maximizer-logo.svg"
+            alt="Maximizer logo"
+            className="w-10 h-10 rounded-2xl shadow-md shadow-[#5856D6]/20 shrink-0"
+          />
           <div>
             <h1 className="text-lg font-bold tracking-tight leading-none">Maximizer</h1>
             <p className="text-[11px] font-medium text-[#8E8E93] mt-1">
@@ -98,13 +100,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {/* Top Bar */}
         <header className="sticky top-0 z-30 frosted-bar border-b border-black/5 dark:border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
-                {formatFriendlyDate(todayStr)}
-              </p>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
-                {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
-              </h2>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/maximizer-logo.svg"
+                alt="Maximizer"
+                className="md:hidden w-8 h-8 rounded-xl shadow-sm shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
+                  {formatFriendlyDate(todayStr)}
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
+                  {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+                </h2>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5">
