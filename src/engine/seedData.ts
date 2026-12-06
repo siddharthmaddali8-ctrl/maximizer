@@ -1,4 +1,5 @@
 import {
+  CollegeHoursConfig,
   DailyLog,
   DAYS_OF_WEEK,
   MaximizerState,
@@ -8,6 +9,13 @@ import {
   TimetableClass,
 } from '../types';
 import { getDateOffsetStr, getTodayDateStr } from './timeUtils';
+
+export const DEFAULT_COLLEGE_HOURS: CollegeHoursConfig = {
+  enabled: true,
+  startTime: '08:50',
+  endTime: '16:35',
+  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+};
 
 export function createDemoState(): MaximizerState {
   const today = getTodayDateStr();
@@ -331,6 +339,7 @@ export function createDemoState(): MaximizerState {
   return {
     version: 1,
     timetable,
+    collegeHours: { ...DEFAULT_COLLEGE_HOURS, days: [...DEFAULT_COLLEGE_HOURS.days] },
     sleep: {
       wakeUpTime: '08:30',
       targetHours: 7.0,
@@ -357,6 +366,7 @@ export function createFreshState(studentName = 'Student'): MaximizerState {
   return {
     version: 1,
     timetable: [],
+    collegeHours: { ...DEFAULT_COLLEGE_HOURS, days: [...DEFAULT_COLLEGE_HOURS.days] },
     sleep: {
       wakeUpTime: '08:00',
       targetHours: 7.5,
