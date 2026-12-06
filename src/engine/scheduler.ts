@@ -1,4 +1,5 @@
 import {
+  CollegeHoursConfig,
   DailyAvailability,
   DayOfWeek,
   FreeWindow,
@@ -26,7 +27,8 @@ export function computeDailyAvailability(
   day: DayOfWeek,
   timetable: TimetableClass[],
   routines: RoutineBlock[],
-  sleep: SleepConfig
+  sleep: SleepConfig,
+  collegeHours?: CollegeHoursConfig
 ): DailyAvailability {
   const wakeMins = toMinutes(sleep.wakeUpTime);
   const { bedtimeStr, scheduleEndMinutes } = computeBedtime(sleep.wakeUpTime, sleep.targetHours);
@@ -34,11 +36,19 @@ export function computeDailyAvailability(
   const dayClasses = timetable.filter((c) => c.day === day);
   const dayRoutines = routines.filter((r) => r.enabled && r.days.includes(day));
 
-  // Busy intervals that CANNOT be used for deep focus (all classes + routines)
+  // Busy intervals that CANNOT be used for deep focus (college hours window + all classes + routines)
   const occupiedForDeepFocus: TimeInterval[] = [
     ...dayClasses.map((c) => ({ start: toMinutes(c.startTime), end: toMinutes(c.endTime) })),
     ...dayRoutines.map((r) => ({ start: toMinutes(r.startTime), end: toMinutes(r.endTime) })),
   ];
+
+  if (collegeHours?.enabled && collegeHours.days.includes(day)) {
+    const cStart = toMinutes(collegeHours.startTime);
+    const cEnd = toMinutes(collegeHours.endTime);
+    if (cEnd > cStart) {
+      occupiedForDeepFocus.push({ start: cStart, end: cEnd });
+    }
+  }
 
   const rawFreeDeep = subtractIntervals(
     { start: wakeMins, end: scheduleEndMinutes },
@@ -93,6 +103,7 @@ export function computeDailyAvailability(
 interface SchedulerInput {
   date: string;
   timetable: TimetableClass[];
+  collegeHours?: CollegeHoursConfig;
   routines: RoutineBlock[];
   sleep: SleepConfig;
   buckets: StudyBucket[];
@@ -114,6 +125,7 @@ export function generateDaySchedule(input: SchedulerInput): ScheduledBlock[] {
   const {
     date,
     timetable,
+    collegeHours,
     routines,
     sleep,
     buckets,
@@ -290,7 +302,36 @@ export function generateDaySchedule(input: SchedulerInput): ScheduledBlock[] {
     }
   }
 
-  // 5. Compute Deep Focus windows from wakeUp (or fromMinutesOfDay) to bedtime
+  // 5. Block standard College Hours (e.g., 8:50 AM - 4:35 PM) from Deep Focus scheduling
+  const collegeBusyIntervals: TimeInterval[] = [];
+  if (collegeHours?.enabled && collegeHours.days.includes(day)) {
+    const cStart = toMinutes(collegeHours.startTime);
+    const cEnd = toMinutes(collegeHours.endTime);
+    if (cEnd > cStart) {
+      collegeBusyIntervals.push({ start: cStart, end: cEnd });
+
+      // Show unmapped college gaps as "College Classes" blocks in the timeline
+      const unmappedCollegeGaps = subtractIntervals(
+        { start: Math.max(cStart, fromMinutesOfDay ?? cStart), end: cEnd },
+        [...preservedIntervals, ...quietClassIntervals]
+      ).filter((iv) => iv.end - iv.start >= 15);
+
+      for (const gap of unmappedCollegeGaps) {
+        result.push({
+          id: generateId('blk'),
+          date,
+          startTime: fromMinutes(gap.start),
+          endTime: fromMinutes(gap.end),
+          kind: 'class-active',
+          title: 'College Classes',
+          subtitle: 'Standard College Hours (Blocked from Deep Focus)',
+          color: '#636366',
+        });
+      }
+    }
+  }
+
+  // 6. Compute Deep Focus windows from wakeUp (or fromMinutesOfDay) to bedtime
   const startBoundary = Math.max(wakeMins, fromMinutesOfDay ?? wakeMins);
   // Round up to nearest 15 mins if re-optimizing mid-day
   const alignedStart =
@@ -298,7 +339,7 @@ export function generateDaySchedule(input: SchedulerInput): ScheduledBlock[] {
 
   const deepFreeIntervals = subtractIntervals(
     { start: alignedStart, end: scheduleEndMinutes },
-    [...preservedIntervals, ...quietClassIntervals]
+    [...preservedIntervals, ...quietClassIntervals, ...collegeBusyIntervals]
   ).filter((iv) => iv.end - iv.start >= 30);
 
   // Sort deep windows: prefer evening/night & longer uninterrupted windows for deep coding buckets
