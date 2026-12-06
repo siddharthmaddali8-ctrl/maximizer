@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5856D6" />
+      <stop offset="58%" stop-color="#AF52DE" />
+      <stop offset="100%" stop-color="#FF3B30" />
+    </linearGradient>
+    <linearGradient id="ring" x1="96" y1="96" x2="416" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34C759" />
+      <stop offset="100%" stop-color="#30B0C7" />
+    </linearGradient>
+  </defs>
+
+  <!-- Apple Squircle Base -->
+  <rect width="512" height="512" rx="118" fill="url(#bg)" />
+
+  <!-- Subtle Concentric Activity Ring Accent -->
+  <circle
+    cx="256"
+    cy="256"
+    r="186"
+    stroke="#FFFFFF"
+    stroke-opacity="0.16"
+    stroke-width="24"
+  />
+  <path
+    d="M 256 70 A 186 186 0 1 1 106 366"
+    stroke="url(#ring)"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+
+  <!-- Crisp Geometric 'M' Monogram -->
+  <path
+    d="M 152 346 V 176 L 256 286 L 360 176 V 346"
+    stroke="#FFFFFF"
+    stroke-width="46"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
