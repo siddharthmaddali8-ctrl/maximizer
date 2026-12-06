@@ -21,6 +21,13 @@ export interface SleepConfig {
   targetHours: number; // e.g., 7.0
 }
 
+export interface CollegeHoursConfig {
+  enabled: boolean;
+  startTime: string; // "HH:MM", e.g., "08:50"
+  endTime: string;   // "HH:MM", e.g., "16:35"
+  days: DayOfWeek[];
+}
+
 export type RoutineCategory = 'gym' | 'meal' | 'reset' | 'commute' | 'custom';
 
 export interface RoutineBlock {
@@ -125,6 +132,7 @@ export interface UserPreferences {
 export interface MaximizerState {
   version: number;
   timetable: TimetableClass[];
+  collegeHours: CollegeHoursConfig;
   sleep: SleepConfig;
   routines: RoutineBlock[];
   buckets: StudyBucket[];
