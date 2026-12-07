@@ -47,9 +47,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 border-r border-black/5 dark:border-white/10 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-xl sticky top-0 h-screen p-5">
         <div className="flex items-center gap-3 px-2 mb-8">
           <img
-            src="/maximizer-logo.svg"
+            src="/maximizer-logo.svg?v=2"
             alt="Maximizer logo"
-            className="w-10 h-10 rounded-2xl shadow-md shadow-[#5856D6]/20 shrink-0"
+            className="w-10 h-10 rounded-2xl shadow-sm shrink-0"
           />
           <div>
             <h1 className="text-lg font-bold tracking-tight leading-none">Maximizer</h1>
@@ -102,7 +102,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/maximizer-logo.svg"
+                src="/maximizer-logo.svg?v=2"
                 alt="Maximizer"
                 className="md:hidden w-8 h-8 rounded-xl shadow-sm shrink-0"
               />
