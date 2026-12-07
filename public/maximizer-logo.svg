@@ -1,33 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="surface" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#F2F2F7" />
+    <linearGradient id="obsidian" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C1C1E" />
+      <stop offset="100%" stop-color="#09090B" />
     </linearGradient>
-    <linearGradient id="glyph" x1="128" y1="120" x2="384" y2="392" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF3B30" />
+    <linearGradient id="redPeak" x1="340" y1="120" x2="340" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF453A" />
       <stop offset="100%" stop-color="#FF2D55" />
     </linearGradient>
   </defs>
 
-  <!-- Apple Health-style pure white squircle -->
+  <!-- Matte Obsidian Apple Squircle -->
   <rect
     x="8"
     y="8"
     width="496"
     height="496"
     rx="114"
-    fill="url(#surface)"
-    stroke="#E5E5EA"
-    stroke-width="16"
+    fill="url(#obsidian)"
+    stroke="#2C2C2E"
+    stroke-width="14"
   />
 
-  <!-- Single minimalist sculpted M glyph (Apple HIG optical margins) -->
-  <path
-    d="M 140 356 V 164 C 140 152 154 146 162 155 L 256 260 L 350 155 C 358 146 372 152 372 164 V 356"
-    stroke="url(#glyph)"
-    stroke-width="48"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <!-- Minimalist Ascending Momentum Bars (Black & Red) -->
+  <rect x="132" y="272" width="56" height="120" rx="28" fill="#FF3B30" fill-opacity="0.42" />
+  <rect x="228" y="196" width="56" height="196" rx="28" fill="#FF3B30" fill-opacity="0.72" />
+  <rect x="324" y="120" width="56" height="272" rx="28" fill="url(#redPeak)" />
 </svg>
